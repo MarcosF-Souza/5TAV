@@ -1,0 +1,41 @@
+{
+  "modelo": "Modelo 1 (CNN Baseline do Zero)",
+  "dataset": "oxford_iiit_pet",
+  "num_classes": 37,
+  "epocas": 4,
+  "batch_size": 32,
+  "sanity_check": false,
+  "metricas_finais": {
+    "treino_acuracia": 0.3938,
+    "treino_loss": 2.2071,
+    "validacao_acuracia": 0.1417,
+    "validacao_loss": 3.5791
+  },
+  "historico_por_epoca": {
+    "accuracy": [
+      0.0402,
+      0.0878,
+      0.1742,
+      0.3938
+    ],
+    "loss": [
+      3.6165,
+      3.3838,
+      3.0075,
+      2.2071
+    ],
+    "val_accuracy": [
+      0.0507,
+      0.1006,
+      0.1333,
+      0.1417
+    ],
+    "val_loss": [
+      3.523,
+      3.3478,
+      3.2606,
+      3.5791
+    ]
+  },
+  "analise_tecnica_slides": "Como esperado teoricamente para uma CNN convolucional rasa treinada do zero sem Data Augmentation e com um número restrito de épocas (37 classes desafiadoras), o modelo apresenta acurácia moderada e indícios de sobreajuste ou dificuldade de generalização. Este resultado atua como baseline quantitativo formal e justificativa técnica essencial para a Entrega Final, onde serão introduzidos Transfer Learning (MobileNetV2) e Data Augmentation."
+}
