@@ -1,0 +1,13 @@
+# Modelos pesados (evita exceder o limite de 100MB do GitHub)
+*.keras
+*.h5
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
