@@ -1,11 +1,12 @@
 """
 Pipeline de Treinamento - Modelo 1 (CNN Baseline do Zero)
-Dataset: Oxford-IIIT Pet (37 raças de cães e gatos)
+Dataset: Oxford-IIIT Pet (25 raças de cães)
 Disciplina: Tópicos Avançados em IA (FAETERJ-Rio)
 """
 
 import os
 import sys
+import glob
 import json
 import argparse
 import numpy as np
@@ -19,7 +20,7 @@ import tensorflow_datasets as tfds
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Treinamento do Modelo 1 (Baseline CNN) - Oxford-IIIT Pet")
+    parser = argparse.ArgumentParser(description="Treinamento do Modelo 1 (Baseline CNN) - Oxford-IIIT Pet (25 Raças de Cães)")
     parser.add_argument("--epochs", type=int, default=4, help="Número de épocas de treino (padrão: 4)")
     parser.add_argument("--batch-size", type=int, default=32, help="Tamanho do lote (batch size, padrão: 32)")
     parser.add_argument("--sanity-check", action="store_true", help="Modo rápido de teste (1 época, 2 lotes treino, 1 lote val)")
@@ -38,20 +39,29 @@ def preprocess(image, label):
     return image, label
 
 
-def save_sample_images(raw_dataset, class_names, samples_dir, count=4):
+def save_sample_images(raw_dataset, class_names, lookup_table, samples_dir, count=4):
     """
-    Extrai amostras do dataset bruto e salva como imagens locais para demonstração offline.
+    Extrai amostras de cães do dataset bruto filtrado e salva como imagens locais para demonstração offline.
+    Remove amostras antigas (ex: fotos de gatos) antes de salvar.
     """
     os.makedirs(samples_dir, exist_ok=True)
-    print(f"[*] Extraindo {count} amostras para contingência offline em: {samples_dir}")
+    print(f"[*] Limpando amostras antigas e extraindo {count} amostras exclusivas de cães em: {samples_dir}")
+
+    # Limpeza preventiva de amostras antigas
+    for old_file in glob.glob(os.path.join(samples_dir, "*.jpg")) + glob.glob(os.path.join(samples_dir, "*.png")):
+        try:
+            os.remove(old_file)
+        except OSError:
+            pass
+
     saved = 0
     sample_info = []
 
-    for item in raw_dataset.take(count * 3):
-        # as_supervised=True retorna (image, label)
-        img_tensor, label_tensor = item
-        label_idx = int(label_tensor.numpy())
-        breed_name = class_names[label_idx]
+    for item in raw_dataset.take(count * 4):
+        img_tensor = item["image"]
+        orig_label = tf.cast(item["label"], tf.int64)
+        new_label = int(lookup_table.lookup(orig_label).numpy())
+        breed_name = class_names[new_label]
 
         # Salva imagem como JPEG
         filename = f"sample_{saved + 1}_{breed_name}.jpg"
@@ -66,7 +76,7 @@ def save_sample_images(raw_dataset, class_names, samples_dir, count=4):
             "filename": filename,
             "path": filepath,
             "classe_real": breed_name,
-            "label_idx": label_idx
+            "label_idx": new_label
         })
         saved += 1
         if saved >= count:
@@ -75,17 +85,17 @@ def save_sample_images(raw_dataset, class_names, samples_dir, count=4):
     info_path = os.path.join(samples_dir, "samples_info.json")
     with open(info_path, "w", encoding="utf-8") as f:
         json.dump(sample_info, f, indent=2, ensure_ascii=False)
-    print(f"[+] Amostras salvas com sucesso ({saved} imagens).")
+    print(f"[+] Amostras de cães salvas com sucesso ({saved} imagens).")
 
 
-def build_baseline_cnn(num_classes=37, input_shape=(224, 224, 3)):
+def build_baseline_cnn(num_classes=25, input_shape=(224, 224, 3)):
     """
     Constrói a arquitetura CNN sequencial Baseline criada do zero:
     - Bloco 1: Conv2D(32, 3x3) + MaxPooling2D(2x2)
     - Bloco 2: Conv2D(64, 3x3) + MaxPooling2D(2x2)
     - Bloco 3: Conv2D(128, 3x3) + MaxPooling2D(2x2)
     - Flatten + Dense(128, relu)
-    - Saída: Dense(num_classes, softmax)
+    - Saída: Dense(num_classes, softmax) [25 classes de cães]
     """
     model = tf.keras.Sequential([
         tf.keras.layers.Input(shape=input_shape, name="input_layer"),
@@ -123,7 +133,7 @@ def plot_and_save_history(history, output_path):
     ax1.plot(epochs_range, history.history["accuracy"], "o-", color="#1f77b4", label="Treino", linewidth=2)
     if "val_accuracy" in history.history:
         ax1.plot(epochs_range, history.history["val_accuracy"], "s--", color="#ff7f0e", label="Validação", linewidth=2)
-    ax1.set_title("Evolução da Acurácia - Modelo 1 (Baseline)", fontsize=13, fontweight="bold")
+    ax1.set_title("Evolução da Acurácia - Modelo 1 (Baseline 25 Raças)", fontsize=13, fontweight="bold")
     ax1.set_xlabel("Época", fontsize=11)
     ax1.set_ylabel("Acurácia", fontsize=11)
     ax1.set_xticks(list(epochs_range))
@@ -134,7 +144,7 @@ def plot_and_save_history(history, output_path):
     ax2.plot(epochs_range, history.history["loss"], "o-", color="#d62728", label="Treino", linewidth=2)
     if "val_loss" in history.history:
         ax2.plot(epochs_range, history.history["val_loss"], "s--", color="#2ca02c", label="Validação", linewidth=2)
-    ax2.set_title("Evolução da Perda (Loss) - Modelo 1 (Baseline)", fontsize=13, fontweight="bold")
+    ax2.set_title("Evolução da Perda (Loss) - Modelo 1 (Baseline 25 Raças)", fontsize=13, fontweight="bold")
     ax2.set_xlabel("Época", fontsize=11)
     ax2.set_ylabel("Perda (Cross-Entropy)", fontsize=11)
     ax2.set_xticks(list(epochs_range))
@@ -156,37 +166,66 @@ def main():
 
     print("=" * 70)
     print(" INICIANDO PIPELINE: Oxford-IIIT Pet - Modelo 1 (CNN Baseline)")
+    print(" Escopo: EXCLUSIVO para 25 Raças de Cães (Gatos removidos)")
     print(f" Modo Sanity Check: {args.sanity_check}")
     print(f" Épocas: {1 if args.sanity_check else args.epochs}")
     print(f" Batch Size: {args.batch_size}")
     print("=" * 70)
 
-    # 1. Carregamento do Dataset via TFDS
+    # 1. Carregamento do Dataset via TFDS (sem as_supervised para acessar o campo 'species')
     print("[*] Carregando dataset 'oxford_iiit_pet' via TFDS...")
     (raw_train, raw_val), ds_info = tfds.load(
         "oxford_iiit_pet",
         split=["train", "test"],
-        as_supervised=True,
+        as_supervised=False,
         with_info=True
     )
 
-    class_names = ds_info.features["label"].names
-    num_classes = len(class_names)
-    print(f"[+] Dataset carregado. Total de classes identificadas: {num_classes}")
+    all_class_names = ds_info.features["label"].names
+    # No Oxford-IIIT Pet:
+    # - species == 0 -> Gatos (12 classes com inicial maiúscula)
+    # - species == 1 -> Cães (25 classes com inicial minúscula)
+    dog_orig_indices = [idx for idx, name in enumerate(all_class_names) if name[0].islower()]
+    dog_class_names = [all_class_names[idx] for idx in dog_orig_indices]
+    num_classes = len(dog_class_names)
 
-    # Salva o arquivo de mapeamento de classes para inferência offline
+    print(f"[+] Dataset carregado. Total original: {len(all_class_names)} classes.")
+    print(f"[+] Filtradas com sucesso {num_classes} raças exclusivas de cães (índices remapeados para 0..{num_classes-1}).")
+
+    # Tabela de remapeamento de rótulos via tf.lookup.StaticHashTable
+    keys = tf.constant(dog_orig_indices, dtype=tf.int64)
+    values = tf.constant(list(range(num_classes)), dtype=tf.int64)
+    lookup_table = tf.lookup.StaticHashTable(
+        tf.lookup.KeyValueTensorInitializer(keys, values),
+        default_value=tf.constant(-1, dtype=tf.int64)
+    )
+
+    # Salva o arquivo de mapeamento das 25 classes de cães para inferência offline
     classes_path = os.path.join(args.model_dir, "classes.json")
     with open(classes_path, "w", encoding="utf-8") as f:
-        json.dump(class_names, f, indent=2, ensure_ascii=False)
-    print(f"[+] Mapeamento de classes salvo em: {classes_path}")
+        json.dump(dog_class_names, f, indent=2, ensure_ascii=False)
+    print(f"[+] Mapeamento de 25 classes salvo em: {classes_path}")
 
-    # Extrai amostras de validação offline para a interface app.py
-    save_sample_images(raw_val, class_names, args.samples_dir, count=4)
+    # 2. Filtragem de Espécie (species == 1 para Cães)
+    print("[*] Filtrando datasets para manter exclusivamente amostras de cães (species == 1)...")
+    raw_train_dogs = raw_train.filter(lambda sample: tf.equal(sample["species"], 1))
+    raw_val_dogs = raw_val.filter(lambda sample: tf.equal(sample["species"], 1))
 
-    # 2. Pipeline de Pré-processamento
-    print("[*] Configurando pipeline de pré-processamento (resize 224x224, normalização [0, 1])...")
-    train_ds = raw_train.map(preprocess, num_parallel_calls=tf.data.AUTOTUNE)
-    val_ds = raw_val.map(preprocess, num_parallel_calls=tf.data.AUTOTUNE)
+    # Extrai amostras de validação offline para a interface app.py (apenas cães)
+    save_sample_images(raw_val_dogs, dog_class_names, lookup_table, args.samples_dir, count=4)
+
+    # 3. Remapeamento de Rótulos e Pré-processamento
+    print("[*] Remapeando rótulos originais para [0..24] e pré-processando (resize 224x224, [0, 1])...")
+    def remap_sample(sample):
+        orig_label = tf.cast(sample["label"], tf.int64)
+        new_label = lookup_table.lookup(orig_label)
+        return sample["image"], new_label
+
+    train_ds = raw_train_dogs.map(remap_sample, num_parallel_calls=tf.data.AUTOTUNE)
+    train_ds = train_ds.map(preprocess, num_parallel_calls=tf.data.AUTOTUNE)
+
+    val_ds = raw_val_dogs.map(remap_sample, num_parallel_calls=tf.data.AUTOTUNE)
+    val_ds = val_ds.map(preprocess, num_parallel_calls=tf.data.AUTOTUNE)
 
     if args.sanity_check:
         print("[!] CONFIGURANDO MODO SANITY CHECK:")
@@ -201,8 +240,8 @@ def main():
         train_ds = train_ds.shuffle(buffer_size=1000).batch(args.batch_size).prefetch(tf.data.AUTOTUNE)
         val_ds = val_ds.batch(args.batch_size).prefetch(tf.data.AUTOTUNE)
 
-    # 3. Construção e Compilação da CNN Baseline
-    print("[*] Construindo modelo CNN Baseline...")
+    # 4. Construção e Compilação da CNN Baseline
+    print(f"[*] Construindo modelo CNN Baseline para {num_classes} classes...")
     model = build_baseline_cnn(num_classes=num_classes, input_shape=(224, 224, 3))
     model.compile(
         optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
@@ -211,16 +250,17 @@ def main():
     )
     model.summary()
 
-    # 4. Treinamento
+    # 5. Treinamento
     print(f"[*] Iniciando treinamento por {epochs} época(s)...")
     history = model.fit(
         train_ds,
         validation_data=val_ds,
         epochs=epochs,
+        shuffle=False,
         verbose=1
     )
 
-    # 5. Salvamento do Modelo e Resultados
+    # 6. Salvamento do Modelo e Resultados
     model_path = os.path.join(args.model_dir, "modelo1_baseline.keras")
     print(f"[*] Salvando modelo treinado em: {model_path}...")
     model.save(model_path)
@@ -238,7 +278,7 @@ def main():
 
     metrics_data = {
         "modelo": "Modelo 1 (CNN Baseline do Zero)",
-        "dataset": "oxford_iiit_pet",
+        "dataset": "oxford_iiit_pet (Exclusivo Cães)",
         "num_classes": num_classes,
         "epocas": epochs,
         "batch_size": args.batch_size,
@@ -257,7 +297,7 @@ def main():
         },
         "analise_tecnica_slides": (
             "Como esperado teoricamente para uma CNN convolucional rasa treinada do zero sem "
-            "Data Augmentation e com um número restrito de épocas (37 classes desafiadoras), "
+            "Data Augmentation e com um número restrito de épocas (25 classes de cães desafiadoras), "
             "o modelo apresenta acurácia moderada e indícios de sobreajuste ou dificuldade de generalização. "
             "Este resultado atua como baseline quantitativo formal e justificativa técnica essencial "
             "para a Entrega Final, onde serão introduzidos Transfer Learning (MobileNetV2) e Data Augmentation."

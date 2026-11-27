@@ -1,41 +1,29 @@
 {
   "modelo": "Modelo 1 (CNN Baseline do Zero)",
-  "dataset": "oxford_iiit_pet",
-  "num_classes": 37,
-  "epocas": 4,
+  "dataset": "oxford_iiit_pet (Exclusivo Cães)",
+  "num_classes": 25,
+  "epocas": 1,
   "batch_size": 32,
-  "sanity_check": false,
+  "sanity_check": true,
   "metricas_finais": {
-    "treino_acuracia": 0.3938,
-    "treino_loss": 2.2071,
-    "validacao_acuracia": 0.1417,
-    "validacao_loss": 3.5791
+    "treino_acuracia": 0.0469,
+    "treino_loss": 5.0028,
+    "validacao_acuracia": 0.0,
+    "validacao_loss": 3.9294
   },
   "historico_por_epoca": {
     "accuracy": [
-      0.0402,
-      0.0878,
-      0.1742,
-      0.3938
+      0.0469
     ],
     "loss": [
-      3.6165,
-      3.3838,
-      3.0075,
-      2.2071
+      5.0028
     ],
     "val_accuracy": [
-      0.0507,
-      0.1006,
-      0.1333,
-      0.1417
+      0.0
     ],
     "val_loss": [
-      3.523,
-      3.3478,
-      3.2606,
-      3.5791
+      3.9294
     ]
   },
-  "analise_tecnica_slides": "Como esperado teoricamente para uma CNN convolucional rasa treinada do zero sem Data Augmentation e com um número restrito de épocas (37 classes desafiadoras), o modelo apresenta acurácia moderada e indícios de sobreajuste ou dificuldade de generalização. Este resultado atua como baseline quantitativo formal e justificativa técnica essencial para a Entrega Final, onde serão introduzidos Transfer Learning (MobileNetV2) e Data Augmentation."
+  "analise_tecnica_slides": "Como esperado teoricamente para uma CNN convolucional rasa treinada do zero sem Data Augmentation e com um número restrito de épocas (25 classes de cães desafiadoras), o modelo apresenta acurácia moderada e indícios de sobreajuste ou dificuldade de generalização. Este resultado atua como baseline quantitativo formal e justificativa técnica essencial para a Entrega Final, onde serão introduzidos Transfer Learning (MobileNetV2) e Data Augmentation."
 }

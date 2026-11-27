@@ -4,27 +4,27 @@
     "filename": "sample_1_leonberger.jpg",
     "path": "assets/samples/sample_1_leonberger.jpg",
     "classe_real": "leonberger",
-    "label_idx": 19
+    "label_idx": 13
   },
   {
     "id": 2,
-    "filename": "sample_2_Maine_Coon.jpg",
-    "path": "assets/samples/sample_2_Maine_Coon.jpg",
-    "classe_real": "Maine_Coon",
-    "label_idx": 20
+    "filename": "sample_2_saint_bernard.jpg",
+    "path": "assets/samples/sample_2_saint_bernard.jpg",
+    "classe_real": "saint_bernard",
+    "label_idx": 18
   },
   {
     "id": 3,
     "filename": "sample_3_saint_bernard.jpg",
     "path": "assets/samples/sample_3_saint_bernard.jpg",
     "classe_real": "saint_bernard",
-    "label_idx": 28
+    "label_idx": 18
   },
   {
     "id": 4,
-    "filename": "sample_4_saint_bernard.jpg",
-    "path": "assets/samples/sample_4_saint_bernard.jpg",
-    "classe_real": "saint_bernard",
-    "label_idx": 28
+    "filename": "sample_4_beagle.jpg",
+    "path": "assets/samples/sample_4_beagle.jpg",
+    "classe_real": "beagle",
+    "label_idx": 3
   }
 ]

@@ -1,6 +1,6 @@
 """
 Script de Inferência via Linha de Comando (CLI)
-Classificação de Raças de Cães e Gatos (Oxford-IIIT Pet)
+Classificação de Raças de Cães (Oxford-IIIT Pet - 25 Classes)
 """
 
 import os
@@ -13,8 +13,8 @@ import tensorflow as tf
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Inferência CLI com Modelo 1 (Baseline CNN)")
-    parser.add_argument("image_path", type=str, help="Caminho para a imagem a ser classificada")
+    parser = argparse.ArgumentParser(description="Inferência CLI com Modelo 1 (Baseline CNN - 25 Raças de Cães)")
+    parser.add_argument("image_path", type=str, help="Caminho para a imagem de cão a ser classificada")
     parser.add_argument("--model-path", type=str, default="models/modelo1_baseline.keras", help="Caminho do modelo .keras")
     parser.add_argument("--classes-path", type=str, default="models/classes.json", help="Caminho do arquivo classes.json")
     parser.add_argument("--top-k", type=int, default=3, help="Número de classes com maior probabilidade a exibir (padrão: 3)")
@@ -77,11 +77,11 @@ def main():
         print(f"[-] Erro ao carregar recursos: {e}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"[*] Classificando imagem: {args.image_path}")
+    print(f"[*] Classificando imagem de cão: {args.image_path}")
     results = predict(args.image_path, model, classes, top_k=args.top_k)
 
     print("\n" + "=" * 50)
-    print(" PREVISÃO - MODELO 1 (BASELINE CNN)")
+    print(" PREVISÃO - MODELO 1 (BASELINE CNN - 25 RAÇAS DE CÃES)")
     print(" (Nota: Predições sujeitas a erro - Modelo Baseline)")
     print("=" * 50)
     for rank, (breed, conf) in enumerate(results, 1):

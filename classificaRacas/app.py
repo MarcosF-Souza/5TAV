@@ -1,6 +1,6 @@
 """
 Interface Web Local e Offline para Demonstração do Modelo 1 (Baseline CNN)
-Dataset: Oxford-IIIT Pet (37 raças de cães e gatos)
+Dataset: Oxford-IIIT Pet (25 raças de cães)
 Framework: Gradio
 """
 
@@ -98,17 +98,17 @@ def build_interface():
         secondary_hue="slate",
     )
 
-    with gr.Blocks(title="Classificador de Raças - Oxford-IIIT Pet (Baseline)") as demo:
+    with gr.Blocks(title="Classificador de Raças Caninas - Oxford-IIIT Pet (Baseline)") as demo:
         gr.Markdown(
             """
-            # 🐾 Classificador de Raças de Cães e Gatos
+            # 🐶 Classificador de Raças de Cachorros
             ### Projeto Acadêmico de Visão Computacional — Tópicos Avançados em IA (FAETERJ-Rio)
             """
         )
 
         gr.Markdown(
             """
-            > ℹ️ **Banner Informativo:** *Modelo 1 (Baseline CNN — Treinamento Inicial): predições sujeitas a erro, servindo como linha de base experimental.*
+            > ℹ️ **Banner Informativo:** *Modelo 1 (Baseline CNN — Treinamento Inicial): classificador exclusivo para as 25 raças de cães do Oxford-IIIT Pet. Predições sujeitas a erro, servindo como linha de base experimental.*
             """
         )
 
@@ -122,7 +122,7 @@ def build_interface():
             with gr.Column(scale=1):
                 image_input = gr.Image(
                     type="pil",
-                    label="📷 Envie uma foto de Cão ou Gato",
+                    label="📷 Envie uma foto de Cachorro",
                     sources=["upload", "clipboard"]
                 )
                 predict_btn = gr.Button("🔍 Classificar Imagem", variant="primary", size="lg")
@@ -131,18 +131,18 @@ def build_interface():
             with gr.Column(scale=1):
                 label_output = gr.Label(
                     num_top_classes=3,
-                    label="🏆 Top-3 Raças Previstas (% Confiança)"
+                    label="🏆 Top-3 Raças Caninas Previstas (% Confiança)"
                 )
                 info_output = gr.Markdown(
                     value="Envie uma imagem ou clique em um dos exemplos abaixo para visualizar as predições."
                 )
 
         if sample_images:
-            gr.Markdown("### 📂 Exemplos Locais Pré-Carregados (Contingência Offline)")
+            gr.Markdown("### 📂 Exemplos Locais de Cães Pré-Carregados (Contingência Offline)")
             examples_component = gr.Examples(
                 examples=sample_images,
                 inputs=image_input,
-                label="Clique em uma amostra local para testar imediatamente"
+                label="Clique em uma amostra local de cão para testar imediatamente"
             )
 
         # Eventos
@@ -161,7 +161,7 @@ def build_interface():
         gr.Markdown(
             """
             ---
-            **Resumo do Modelo:** CNN desenvolvida do zero (3 blocos Convolução + MaxPool, camada Densa de 128 neurônios, Softmax com 37 saídas).
+            **Resumo do Modelo:** CNN desenvolvida do zero (3 blocos Convolução + MaxPool, camada Densa de 128 neurônios, Softmax com 25 saídas para raças caninas).
             Entrega Parcial / FAETERJ-Rio.
             """
         )
@@ -175,5 +175,6 @@ if __name__ == "__main__":
     demo.launch(
         server_name="127.0.0.1",
         server_port=7860,
-        share=False
+        share=False,
+        theme=custom_theme
     )
